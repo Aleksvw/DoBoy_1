@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DoBoy's Car Washing | Paradise Island, Bahamas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bahama: '#00B6D6',
+            bahamaDark: '#0090AD',
+            bahamaDeep: '#005F7F',
+            gold: '#FFD100',
+            goldLight: '#FFE45E',
+            goldDark: '#C9A800',
+            dark: '#0A0A0A',
+            darkSoft: '#1A1A1A',
+            darkCard: '#141414',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Outfit', sans-serif; background: #0A0A0A; color: #fff; overflow-x: hidden; }
+    .font-display { font-family: 'Playfair Display', serif; }
+
+    /* Page transition system */
+    .page { display: none; opacity: 0; transform: translateY(30px); transition: opacity 0.5s ease, transform 0.5s ease; min-height: 100vh; }
+    .page.active { display: block; opacity: 1; transform: translateY(0); }
+    .page.entering { display: block; }
+
+    /* Nav link active state */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px;
+      background: #FFD100; transition: width 0.3s ease;
+    }
+    .nav-link.active::after, .nav-link:hover::after { width: 100%; }
+
+    /* Gold gradient text */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #FFE45E, #FFD100, #C9A800);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Bahama gradient */
+    .bg-bahama-gradient { background: linear-gradient(135deg, #00B6D6, #0090AD, #005F7F); }
+    .bg-gold-gradient { background: linear-gradient(135deg, #FFE45E, #FFD100, #C9A800); }
+
+    /* Animated water shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .water-shimmer {
+      background: linear-gradient(90deg, transparent, rgba(0,182,214,0.15), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 3s infinite;
+    }
+
+    /* Float animation */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .float { animation: float 4s ease-in-out infinite; }
+
+    /* Pulse ring */
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    .pulse-ring::before {
+      content: ''; position: absolute; inset: -8px; border-radius: 50%;
+      border: 2px solid #FFD100; animation: pulseRing 2s infinite;
+    }
+
+    /* Card hover */
+    .service-card { transition: transform 0.4s ease, box-shadow 0.4s ease; }
+    .service-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(0,182,214,0.15); }
+
+    /* Scroll bar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0A0A0A; }
+    ::-webkit-scrollbar-thumb { background: #00B6D6; border-radius: 4px; }
+
+    /* Form focus */
+    .form-input:focus { outline: none; border-color: #00B6D6; box-shadow: 0 0 0 3px rgba(0,182,214,0.2); }
+
+    /* Mobile menu */
+    .mobile-menu { transform: translateX(100%); transition: transform 0.35s ease; }
+    .mobile-menu.open { transform: translateX(0); }
+
+    /* Hero background parallax-like effect */
+    .hero-bg {
+      background: radial-gradient(ellipse at 30% 20%, rgba(0,182,214,0.12) 0%, transparent 50%),
+                  radial-gradient(ellipse at 70% 80%, rgba(255,209,0,0.08) 0%, transparent 50%),
+                  #0A0A0A;
+    }
+
+    /* Water drops decoration */
+    @keyframes dropFall {
+      0% { transform: translateY(-20px); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+    .water-drop {
+      position: absolute; width: 4px; height: 4px; background: rgba(0,182,214,0.3);
+      border-radius: 50%; animation: dropFall linear infinite;
+    }
+
+    /* Toast notification */
+    .toast {
+      transform: translateY(100px); opacity: 0; transition: all 0.4s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-dark/80 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Logo -->
+        <a href="#" onclick="switchPage('home')" class="flex items-center gap-2 sm:gap-3 group">
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-bahama-gradient flex items-center justify-center shadow-lg shadow-bahama/20 group-hover:shadow-bahama/40 transition-shadow">
+            <i data-lucide="droplets" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+          </div>
+          <div>
+            <span class="text-lg sm:text-xl font-bold text-white tracking-tight">DoBoy's</span>
+            <span class="hidden sm:inline text-xs text-gold ml-1 font-medium">CAR WASHING</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#" onclick="switchPage('home')" class="nav-link active text-sm font-medium text-white/80 hover:text-white transition-colors" data-page="home">Home</a>
+          <a href="#" onclick="switchPage('services')" class="nav-link text-sm font-medium text-white/80 hover:text-white transition-colors" data-page="services">Services</a>
+          <a href="#" onclick="switchPage('about')" class="nav-link text-sm font-medium text-white/80 hover:text-white transition-colors" data-page="about">About</a>
+          <a href="#" onclick="switchPage('contact')" class="nav-link text-sm font-medium text-white/80 hover:text-white transition-colors" data-page="contact">Contact</a>
+        </div>
+
+        <!-- CTA + Mobile Toggle -->
+        <div class="flex items-center gap-3 sm:gap-4">
+          <a href="tel:+12423981234" class="hidden sm:flex items-center gap-2 bg-gold hover:bg-goldLight text-dark font-semibold px-4 py-2.5 rounded-full text-sm transition-all hover:shadow-lg hover:shadow-gold/20">
+            <i data-lucide="phone" class="w-4 h-4"></i>
+            <span>(242) 398-1234</span>
+          </a>
+          <a href="tel:+12423981234" class="sm:hidden w-10 h-10 flex items-center justify-center bg-gold text-dark rounded-full">
+            <i data-lucide="phone" class="w-5 h-5"></i>
+          </a>
+          <button onclick="toggleMobileMenu()" class="md:hidden w-10 h-10 flex items-center justify-center text-white/80 hover:text-white">
+            <i data-lucide="menu" class="w-6 h-6" id="menuIcon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="mobile-menu fixed inset-y-0 right-0 w-72 z-50 bg-darkSoft/95 backdrop-blur-xl border-l border-white/10 p-6 pt-24">
+    <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-white/60 hover:text-white">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <div class="flex flex-col gap-2">
+      <a href="#" onclick="switchPage('home'); toggleMobileMenu()" class="px-4 py-3 rounded-lg text-white/80 hover:text-white hover:bg-white/5 transition-colors font-medium">Home</a>
+      <a href="#" onclick="switchPage('services'); toggleMobileMenu()" class="px-4 py-3 rounded-lg text-white/80 hover:text-white hover:bg-white/5 transition-colors font-medium">Services</a>
+      <a href="#" onclick="switchPage('about'); toggleMobileMenu()" class="px-4 py-3 rounded-lg text-white/80 hover:text-white hover:bg-white/5 transition-colors font-medium">About</a>
+      <a href="#" onclick="switchPage('contact'); toggleMobileMenu()" class="px-4 py-3 rounded-lg text-white/80 hover:text-white hover:bg-white/5 transition-colors font-medium">Contact</a>
+      <div class="mt-4 pt-4 border-t border-white/10">
+        <a href="tel:+12423981234" class="flex items-center gap-3 px-4 py-3 bg-gold text-dark rounded-lg font-semibold">
+          <i data-lucide="phone" class="w-5 h-5"></i>
+          (242) 398-1234
+        </a>
+      </div>
+    </div>
+  </div>
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/50 z-40 hidden" onclick="toggleMobileMenu()"></div>
+
+  <!-- ===================== HOME PAGE ===================== -->
+  <section id="page-home" class="page active hero-bg relative overflow-hidden">
+    <!-- Decorative water drops -->
+    <div class="water-drop" style="left:10%; animation-duration:8s; animation-delay:0s;"></div>
+    <div class="water-drop" style="left:25%; animation-duration:6s; animation-delay:2s;"></div>
+    <div class="water-drop" style="left:50%; animation-duration:10s; animation-delay:1s;"></div>
+    <div class="water-drop" style="left:70%; animation-duration:7s; animation-delay:3s;"></div>
+    <div class="water-drop" style="left:85%; animation-duration:9s; animation-delay:0.5s;"></div>
+
+    <div class="relative z-10 min-h-screen flex items-center">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 w-full">
+        <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+          <!-- Left Content -->
+          <div class="order-2 lg:order-1">
+            <div class="inline-flex items-center gap-2 bg-bahama/10 border border-bahama/20 rounded-full px-4 py-1.5 mb-6">
+              <i data-lucide="map-pin" class="w-4 h-4 text-bahama"></i>
+              <span class="text-bahama text-sm font-medium">Paradise Island, Bahamas</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black leading-[1.05] mb-6">
+              Your Ride<br>Deserves <span class="text-gold-gradient">Island</span><br>
+              <span class="text-bahama">Perfection</span>
+            </h1>
+            <p class="text-white/60 text-base sm:text-lg max-w-lg mb-8 leading-relaxed">
+              From quick exterior washes to full interior & detailing services — we keep your car shining bright under the Bahamian sun. Premium care, island pride.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4">
+              <a href="#" onclick="switchPage('contact')" class="group flex items-center justify-center gap-2 bg-gold hover:bg-goldLight text-dark font-bold px-7 py-4 rounded-full text-base transition-all hover:shadow-xl hover:shadow-gold/20">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+                Book a Wash
+                <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+              </a>
+              <a href="tel:+12423981234" class="flex items-center justify-center gap-2 border-2 border-white/20 hover:border-bahama/50 text-white font-semibold px-7 py-4 rounded-full text-base transition-all hover:bg-bahama/5">
+                <i data-lucide="phone" class="w-5 h-5 text-bahama"></i>
+                (242) 398-1234
+              </a>
+            </div>
+            <!-- Stats -->
+            <div class="flex gap-8 mt-10 pt-8 border-t border-white/10">
+              <div>
+                <div class="text-2xl sm:text-3xl font-bold text-gold">5K+</div>
+                <div class="text-white/40 text-sm">Cars Washed</div>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-bold text-bahama">4.9★</div>
+                <div class="text-white/40 text-sm">Rating</div>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-bold text-white">10+</div>
+                <div class="text-white/40 text-sm">Years Serving</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Image -->
+          <div class="order-1 lg:order-2 flex justify-center">
+            <div class="relative">
+              <div class="absolute -inset-4 bg-bahama/10 rounded-3xl blur-3xl"></div>
+              <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-bahama/10 border border-white/10 float">
+                <img src="http://static.photos/automotive/640x360/77" alt="Car wash on Paradise Island" class="w-full max-w-md lg:max-w-lg object-cover rounded-3xl" />
+                <div class="absolute inset-0 bg-gradient-to-t from-dark/60 via-transparent to-transparent"></div>
+                <div class="absolute bottom-4 left-4 right-4 flex items-center gap-3 bg-dark/70 backdrop-blur-sm rounded-xl p-3">
+                  <div class="w-10 h-10 rounded-full bg-bahama/20 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-5 h-5 text-gold"></i>
+                  </div>
+                  <div>
+                    <div class="text-white text-sm font-semibold">Detailing Available</div>
+                    <div class="text-white/50 text-xs">Premium interior & exterior packages</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/30">
+      <span class="text-xs tracking-widest uppercase">Explore</span>
+      <i data-lucide="chevrons-down" class="w-5 h-5 animate-bounce"></i>
+    </div>
+  </section>
+
+  <!-- ===================== SERVICES PAGE ===================== -->
+  <section id="page-services" class="page">
+    <div class="min-h-screen pt-28 sm:pt-32 pb-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <div class="inline-flex items-center gap-2 bg-bahama/10 border border-bahama/20 rounded-full px-4 py-1.5 mb-4">
+            <i data-lucide="droplets" class="w-4 h-4 text-bahama"></i>
+            <span class="text-bahama text-sm font-medium">Our Services</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-black mb-4">
+            Three Ways to <span class="text-gold-gradient">Shine</span>
+          </h2>
+          <p class="text-white/50 text-base sm:text-lg">Choose the service that fits your ride. Every wash comes with island-quality care and attention to detail.</p>
+        </div>
+
+        <!-- Service Cards -->
+        <div class="grid md:grid-cols-3 gap-6 lg:gap-8 mb-16">
+          <!-- Outside Wash -->
+          <div class="service-card bg-darkCard border border-white/5 rounded-2xl overflow-hidden group">
+            <div class="relative h-52 overflow-hidden">
+              <img src="http://static.photos/automotive/640x360/22" alt="Exterior car wash" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-darkCard via-darkCard/30 to-transparent"></div>
+              <div class="absolute top-4 left-4 bg-bahama/90 text-white text-xs font-bold px-3 py-1 rounded-full">POPULAR</div>
+            </div>
+            <div class="p-6">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-xl bg-bahama/10 flex items-center justify-center">
+                  <i data-lucide="sun" class="w-5 h-5 text-bahama"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white">Outside Wash</h3>
+              </div>
+              <p class="text-white/50 text-sm mb-5 leading-relaxed">Full exterior hand wash, rinse, and dry. We bring out the sparkle that matches the Bahamian sunshine.</p>
+              <ul class="space-y-2 mb-6">
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-bahama"></i>Hand wash & rinse</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-bahama"></i>Tire & rim cleaning</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-bahama"></i>Spot-free dry</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-bahama"></i>Window shine</li>
+              </ul>
+              <div class="flex items-end justify-between">
+                <div>
+                  <span class="text-gold text-2xl font-bold">$35</span>
+                  <span class="text-white/30 text-sm ml-1">/wash</span>
+                </div>
+                <button onclick="switchPage('contact')" class="flex items-center gap-1.5 bg-bahama/10 hover:bg-bahama/20 text-bahama font-semibold px-4 py-2 rounded-full text-sm transition-colors">
+                  Book Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inside Wash -->
+          <div class="service-card bg-darkCard border border-gold/10 rounded-2xl overflow-hidden group relative">
+            <div class="absolute inset-0 water-shimmer pointer-events-none"></div>
+            <div class="relative h-52 overflow-hidden">
+              <img src="http://static.photos/automotive/640x360/55" alt="Interior car wash" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-darkCard via-darkCard/30 to-transparent"></div>
+              <div class="absolute top-4 left-4 bg-gold/90 text-dark text-xs font-bold px-3 py-1 rounded-full">BEST VALUE</div>
+            </div>
+            <div class="relative p-6">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-xl bg-gold/10 flex items-center justify-center">
+                  <i data-lucide="sparkles" class="w-5 h-5 text-gold"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white">Inside Wash</h3>
+              </div>
+              <p class="text-white/50 text-sm mb-5 leading-relaxed">Deep interior cleaning — vacuum, wipe-down, and freshen. Step into a cabin that feels brand new.</p>
+              <ul class="space-y-2 mb-6">
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold"></i>Full vacuum</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold"></i>Dash & console wipe</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold"></i>Leather conditioning</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold"></i>Odor elimination</li>
+              </ul>
+              <div class="flex items-end justify-between">
+                <div>
+                  <span class="text-gold text-2xl font-bold">$50</span>
+                  <span class="text-white/30 text-sm ml-1">/wash</span>
+                </div>
+                <button onclick="switchPage('contact')" class="flex items-center gap-1.5 bg-gold/10 hover:bg-gold/20 text-gold font-semibold px-4 py-2 rounded-full text-sm transition-colors">
+                  Book Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Detailing -->
+          <div class="service-card bg-darkCard border border-white/5 rounded-2xl overflow-hidden group">
+            <div class="relative h-52 overflow-hidden">
+              <img src="http://static.photos/automotive/640x360/99" alt="Full car detailing" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-darkCard via-darkCard/30 to-transparent"></div>
+              <div class="absolute top-4 left-4 bg-white/90 text-dark text-xs font-bold px-3 py-1 rounded-full">PREMIUM</div>
+            </div>
+            <div class="p-6">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-xl bg-white/5 flex items-center justify-center">
+                  <i data-lucide="crown" class="w-5 h-5 text-gold"></i>
+                </div>
+                <h3 class="text-xl font-bold text-white">Full Detailing</h3>
+              </div>
+              <p class="text-white/50 text-sm mb-5 leading-relaxed">The complete package — inside, outside, and everything between. Your car will look showroom-ready.</p>
+              <ul class="space-y-2 mb-6">
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold"></i>Exterior hand wash</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold"></i>Full interior clean</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold"></i>Clay bar & wax</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold"></i>Engine bay clean</li>
+                <li class="flex items-center gap-2 text-white/60 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold"></i>Ceramic coat finish</li>
+              </ul>
+              <div class="flex items-end justify-between">
+                <div>
+                  <span class="text-gold text-2xl font-bold">$120</span>
+                  <span class="text-white/30 text-sm ml-1">/detail</span>
+                </div>
+                <button onclick="switchPage('contact')" class="flex items-center gap-1.5 bg-bahama/10 hover:bg-bahama/20 text-bahama font-semibold px-4 py-2 rounded-full text-sm transition-colors">
+                  Book Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA Banner -->
+        <div class="bg-bahama-gradient rounded-2xl p-8 sm:p-12 text-center relative overflow-hidden">
+          <div class="absolute inset-0 opacity-10" style="background-image: url('data:image/svg+xml,<svg width=\"60\" height=\"60\" viewBox=\"0 0 60 60\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"30\" cy=\"30\" r=\"2\" fill=\"white\"/></svg>');"></div>
+          <div class="relative">
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mb-3">Ready to Make Your Car Shine?</h3>
+            <p class="text-white/80 mb-6 max-w-lg mx-auto">Call us directly or fill out our contact form to schedule your next wash on Paradise Island.</p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+              <a href="tel:+12423981234" class="inline-flex items-center justify-center gap-2 bg-white text-bahamaDark font-bold px-8 py-3.5 rounded-full hover:bg-white/90 transition-colors">
+                <i data-lucide="phone" class="w-5 h-5"></i>
+                Call (242) 398-1234
+              </a>
+              <button onclick="switchPage('contact')" class="inline-flex items-center justify-center gap-2 border-2 border-white/40 text-white font-bold px-8 py-3.5 rounded-full hover:bg-white/10 transition-colors">
+                <i data-lucide="mail" class="w-5 h-5"></i>
+                Contact Form
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ABOUT PAGE ===================== -->
+  <section id="page-about" class="page">
+    <div class="min-h-screen pt-28 sm:pt-32 pb-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <div class="inline-flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-full px-4 py-1.5 mb-4">
+            <i data-lucide="info" class="w-4 h-4 text-gold"></i>
+            <span class="text-gold text-sm font-medium">About Us</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-black mb-4">
+            Island <span class="text-bahama">Pride</span>, Island <span class="text-gold-gradient">Shine</span>
+          </h2>
+          <p class="text-white/50 text-base sm:text-lg">Born and raised on Paradise Island, DoBoy's is more than a car wash — it's a promise of quality.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center mb-20">
+          <!-- Image Side -->
+          <div class="relative">
+            <div class="rounded-2xl overflow-hidden border border-white/10">
+              <img src="http://static.photos/nature/640x360/42" alt="Paradise Island Bahamas" class="w-full h-80 sm:h-96 object-cover" />
+            </div>
+            <div class="absolute -bottom-6 -right-4 sm:-right-6 bg-darkCard border border-gold/20 rounded-xl p-4 sm:p-5 shadow-xl">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center">
+                  <i data-lucide="award" class="w-6 h-6 text-gold"></i>
+                </div>
+                <div>
+                  <div class="text-white font-bold text-lg">10+ Years</div>
+                  <div class="text-white/40 text-sm">Serving Paradise Island</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Content Side -->
+          <div>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mb-4">A Local Business You Can Trust</h3>
+            <p class="text-white/60 mb-6 leading-relaxed">
+              DoBoy's Car Washing started with a simple belief: every car on Paradise Island deserves to look its best. From the tourist rentals cruising down Casino Drive to the local rides parked at the marina, we treat every vehicle like our own.
+            </p>
+            <p class="text-white/60 mb-8 leading-relaxed">
+              Our team uses premium products, gentle hand-wash techniques, and a passion for perfection that's as deep as the Bahamian waters. When you choose DoBoy's, you're choosing island quality.
+            </p>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+              <div class="bg-darkCard border border-white/5 rounded-xl p-4">
+                <i data-lucide="hand-heart" class="w-8 h-8 text-bahama mb-2"></i>
+                <div class="text-white font-semibold">Hand Wash</div>
+                <div class="text-white/40 text-sm">No harsh machines</div>
+              </div>
+              <div class="bg-darkCard border border-white/5 rounded-xl p-4">
+                <i data-lucide="leaf" class="w-8 h-8 text-gold mb-2"></i>
+                <div class="text-white font-semibold">Eco-Friendly</div>
+                <div class="text-white/40 text-sm">Safe products</div>
+              </div>
+              <div class="bg-darkCard border border-white/5 rounded-xl p-4">
+                <i data-lucide="clock" class="w-8 h-8 text-bahama mb-2"></i>
+                <div class="text-white font-semibold">Flexible Hours</div>
+                <div class="text-white/40 text-sm">Work around you</div>
+              </div>
+              <div class="bg-darkCard border border-white/5 rounded-xl p-4">
+                <i data-lucide="shield-check" class="w-8 h-8 text-gold mb-2"></i>
+                <div class="text-white font-semibold">Satisfaction</div>
+                <div class="text-white/40 text-sm">Guaranteed quality</div>
+              </div>
+            </div>
+
+            <button onclick="switchPage('contact')" class="flex items-center gap-2 bg-gold hover:bg-goldLight text-dark font-bold px-6 py-3.5 rounded-full transition-all hover:shadow-lg hover:shadow-gold/20">
+              <i data-lucide="calendar" class="w-5 h-5"></i>
+              Schedule Your Wash
+            </button>
+          </div>
+        </div>
+
+        <!-- Testimonials -->
+        <div class="text-center mb-10">
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">What Our Customers Say</h3>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="bg-darkCard border border-white/5 rounded-2xl p-6">
+            <div class="flex gap-1 mb-3">
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+            </div>
+            <p class="text-white/60 text-sm mb-4 leading-relaxed">"Best car wash on the island! My rental looked brand new after the full detail. Will definitely come back next trip."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-bahama/20 flex items-center justify-center text-bahama font-bold text-sm">MT</div>
+              <div>
+                <div class="text-white text-sm font-semibold">Marcus T.</div>
+                <div class="text-white/30 text-xs">Tourist — Miami, FL</div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-darkCard border border-white/5 rounded-2xl p-6">
+            <div class="flex gap-1 mb-3">
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+            </div>
+            <p class="text-white/60 text-sm mb-4 leading-relaxed">"DoBoy's is the only place I trust with my car. The interior wash had my SUV smelling and looking fresh. Top notch service!"</p>
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-gold/20 flex items-center justify-center text-gold font-bold text-sm">SR</div>
+              <div>
+                <div class="text-white text-sm font-semibold">Shanice R.</div>
+                <div class="text-white/30 text-xs">Local — Nassau, Bahamas</div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-darkCard border border-white/5 rounded-2xl p-6">
+            <div class="flex gap-1 mb-3">
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+              <i data-lucide="star" class="w-4 h-4 text-gold fill-gold"></i>
+            </div>
+            <p class="text-white/60 text-sm mb-4 leading-relaxed">"The ceramic coat detailing was worth every dollar. My car still beads water weeks later. Professional and friendly team."</p>
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white font-bold text-sm">DL</div>
+              <div>
+                <div class="text-white text-sm font-semibold">David L.</div>
+                <div class="text-white/30 text-xs">Resort Guest — London, UK</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT PAGE ===================== -->
+  <section id="page-contact" class="page">
+    <div class="min-h-screen pt-28 sm:pt-32 pb-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <div class="inline-flex items-center gap-2 bg-gold/10 border border-gold/20 rounded-full px-4 py-1.5 mb-4">
+            <i data-lucide="phone-call" class="w-4 h-4 text-gold"></i>
+            <span class="text-gold text-sm font-medium">Get in Touch</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-black mb-4">
+            Book Your <span class="text-gold-gradient">Wash</span> Today
+          </h2>
+          <p class="text-white/50 text-base sm:text-lg">Give us a call or fill out the form below and we'll get back to you faster than a island breeze.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-5 gap-8 lg:gap-12">
+          <!-- Contact Info Sidebar -->
+          <div class="lg:col-span-2 space-y-6">
+            <!-- Phone CTA -->
+            <a href="tel:+12423981234" class="group block bg-bahama-gradient rounded-2xl p-6 hover:shadow-xl hover:shadow-bahama/20 transition-shadow">
+              <div class="flex items-center gap-4 mb-3">
+                <div class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center relative pulse-ring">
+                  <i data-lucide="phone" class="w-7 h-7 text-white"></i>
+                </div>
+                <div>
+                  <div class="text-white/70 text-sm font-medium">Call Us Now</div>
+                  <div class="text-white text-xl font-bold">(242) 398-1234</div>
+                </div>
+              </div>
+              <div class="text-white/60 text-sm">Tap to call — we're available 7 days a week</div>
+            </a>
+
+            <!-- Info Cards -->
+            <div class="bg-darkCard border border-white/5 rounded-2xl p-6">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gold/10 flex items-center justify-center">
+                  <i data-lucide="map-pin" class="w-5 h-5 text-gold"></i>
+                </div>
+                <h4 class="text-white font-semibold">Location</h4>
+              </div>
+              <p class="text-white/50 text-sm leading-relaxed">Paradise Island,<br>Nassau, Bahamas</p>
+            </div>
+
+            <div class="bg-darkCard border border-white/5 rounded-2xl p-6">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-bahama/10 flex items-center justify-center">
+                  <i data-lucide="clock" class="w-5 h-5 text-bahama"></i>
+                </div>
+                <h4 class="text-white font-semibold">Hours</h4>
+              </div>
+              <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between"><span class="text-white/50">Mon – Fri</span><span class="text-white font-medium">7:00 AM – 6:00 PM</span></div>
+                <div class="flex justify-between"><span class="text-white/50">Saturday</span><span class="text-white font-medium">8:00 AM – 5:00 PM</span></div>
+                <div class="flex justify-between"><span class="text-white/50">Sunday</span><span class="text-white font-medium">9:00 AM – 3:00 PM</span></div>
+              </div>
+            </div>
+
+            <div class="bg-darkCard border border-white/5 rounded-2xl p-6">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
+                  <i data-lucide="car" class="w-5 h-5 text-white"></i>
+                </div>
+                <h4 class="text-white font-semibold">We Come to You</h4>
+              </div>
+              <p class="text-white/50 text-sm leading-relaxed">Mobile wash service available across Paradise Island and nearby Nassau areas.</p>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="lg:col-span-3">
+            <div class="bg-darkCard border border-white/5 rounded-2xl p-6 sm:p-8">
+              <h3 class="text-xl font-bold text-white mb-1">Request a Service</h3>
+              <p class="text-white/40 text-sm mb-6">Fill out the form and we'll confirm your appointment shortly.</p>
+
+              <form id="contactForm" onsubmit="handleSubmit(event)">
+                <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label class="text-white/50 text-sm font-medium mb-1.5 block">First Name *</label>
+                    <input type="text" required class="form-input w-full bg-dark border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 transition-all" placeholder="John" />
+                  </div>
+                  <div>
+                    <label class="text-white/50 text-sm font-medium mb-1.5 block">Last Name *</label>
+                    <input type="text" required class="form-input w-full bg-dark border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 transition-all" placeholder="Doe" />
+                  </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label class="text-white/50 text-sm font-medium mb-1.5 block">Phone Number *</label>
+                    <input type="tel" required class="form-input w-full bg-dark border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 transition-all" placeholder="(242) 000-0000" />
+                  </div>
+                  <div>
+                    <label class="text-white/50 text-sm font-medium mb-1.5 block">Email</label>
+                    <input type="email" class="form-input w-full bg-dark border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 transition-all" placeholder="john@example.com" />
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label class="text-white/50 text-sm font-medium mb-1.5 block">Service Type *</label>
+                  <select required class="form-input w-full bg-dark border border-white/10 rounded-xl px-4 py-3 text-white text-sm transition-all appearance-none cursor-pointer">
+                    <option value="" class="text-white/30">Select a service...</option>
+                    <option value="outside">Outside Wash — $35</option>
+                    <option value="inside">Inside Wash — $50</option>
+                    <option value="detailing">Full Detailing — $120</option>
+                    <option value="outside-inside">Outside + Inside — $75</option>
+                    <option value="custom">Custom / Other</option>
+                  </select>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <label class="text-white/50 text-sm font-medium mb-1.5 block">Preferred Date *</label>
+                    <input type="date" required class="form-input w-full bg-dark border border-white/10 rounded-xl px-4 py-3 text-white text-sm transition-all" />
+                  </div>
+                  <div>
+                    <label class="text-white/50 text-sm font-medium mb-1.5 block">Preferred Time</label>
+                    <select class="form-input w-full bg-dark border border-white/10 rounded-xl px-4 py-3 text-white text-sm transition-all appearance-none cursor-pointer">
+                      <option value="">Any time</option>
+                      <option value="morning">Morning (7–11 AM)</option>
+                      <option value="midday">Midday (11 AM–2 PM)</option>
+                      <option value="afternoon">Afternoon (2–5 PM)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="mb-6">
+                  <label class="text-white/50 text-sm font-medium mb-1.5 block">Special Requests</label>
+                  <textarea rows="3" class="form-input w-full bg-dark border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 transition-all resize-none" placeholder="Any special instructions, vehicle details, etc."></textarea>
+                </div>
+                <button type="submit" class="w-full flex items-center justify-center gap-2 bg-gold hover:bg-goldLight text-dark font-bold py-4 rounded-xl text-base transition-all hover:shadow-lg hover:shadow-gold/20">
+                  <i data-lucide="send" class="w-5 h-5"></i>
+                  Request Appointment
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer (always visible) -->
+  <footer class="bg-darkSoft border-t border-white/5 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-bahama-gradient flex items-center justify-center">
+            <i data-lucide="droplets" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <span class="text-white font-bold">DoBoy's Car Washing</span>
+            <span class="text-white/30 text-sm ml-2">Paradise Island, Bahamas</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="tel:+12423981234" class="flex items-center gap-1.5 text-gold hover:text-goldLight text-sm font-medium transition-colors">
+            <i data-lucide="phone" class="w-4 h-4"></i>
+            (242) 398-1234
+          </a>
+          <span class="text-white/20">|</span>
+          <span class="text-white/30 text-sm">© 2024 DoBoy's. All rights reserved.</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast fixed bottom-6 right-6 z-50 bg-bahama text-white px-6 py-4 rounded-xl shadow-xl shadow-bahama/30 flex items-center gap-3 max-w-sm">
+    <i data-lucide="check-circle" class="w-6 h-6 flex-shrink-0"></i>
+    <div>
+      <div class="font-semibold">Request Sent!</div>
+      <div class="text-white/80 text-sm">We'll contact you shortly to confirm.</div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // ===== PAGE SWITCHING SYSTEM =====
+    let currentPage = 'home';
+
+    function switchPage(pageName) {
+      if (pageName === currentPage) return;
+
+      const currentEl = document.getElementById('page-' + currentPage);
+      const nextEl = document.getElementById('page-' + pageName);
+
+      if (!nextEl) return;
+
+      // Fade out current
+      currentEl.style.opacity = '0';
+      currentEl.style.transform = 'translateY(-30px)';
+
+      setTimeout(() => {
+        currentEl.classList.remove('active');
+        currentEl.style.display = 'none';
+
+        // Prepare next page
+        nextEl.style.display = 'block';
+        nextEl.style.opacity = '0';
+        nextEl.style.transform = 'translateY(30px)';
+        nextEl.classList.add('active');
+
+        // Force reflow
+        void nextEl.offsetWidth;
+
+        // Animate in
+        requestAnimationFrame(() => {
+          nextEl.style.opacity = '1';
+          nextEl.style.transform = 'translateY(0)';
+        });
+
+        currentPage = pageName;
+        updateNavLinks(pageName);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        // Re-initialize icons for new page content
+        setTimeout(() => lucide.createIcons(), 50);
+      }, 350);
+    }
+
+    function updateNavLinks(pageName) {
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.dataset.page === pageName) {
+          link.classList.add('active');
+        }
+      });
+    }
+
+    // ===== MOBILE MENU =====
+    let mobileMenuOpen = false;
+
+    function toggleMobileMenu() {
+      mobileMenuOpen = !mobileMenuOpen;
+      const menu = document.getElementById('mobileMenu');
+      const overlay = document.getElementById('mobileOverlay');
+
+      if (mobileMenuOpen) {
+        menu.classList.add('open');
+        overlay.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        menu.classList.remove('open');
+        overlay.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+      lucide.createIcons();
+    }
+
+    // ===== CONTACT FORM =====
+    function handleSubmit(e) {
+      e.preventDefault();
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+
+      // Reset form
+      e.target.reset();
+
+      // Hide toast after 4 seconds
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 4000);
+    }
+
+    // ===== NAVBAR SCROLL EFFECT =====
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      const scrollY = window.scrollY;
+
+      if (scrollY > 50) {
+        navbar.style.borderBottomColor = 'rgba(255,255,255,0.1)';
+        navbar.style.background = 'rgba(10,10,10,0.95)';
+      } else {
+        navbar.style.borderBottomColor = 'rgba(255,255,255,0.05)';
+        navbar.style.background = 'rgba(10,10,10,0.8)';
+      }
+      lastScroll = scrollY;
+    });
+
+    // ===== SET MIN DATE ON DATE PICKER =====
+    const dateInputs = document.querySelectorAll('input[type="date"]');
+    const today = new Date().toISOString().split('T')[0];
+    dateInputs.forEach(input => input.setAttribute('min', today));
+  </script>
+</body>
+</html>
